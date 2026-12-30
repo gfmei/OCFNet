@@ -1,0 +1,98 @@
+misc:
+  exp_dir: ocfnet_cofinet3r
+  mode: train
+  gpu_mode: True
+  verbose: True
+  verbose_freq: 500
+  snapshot_freq: 1
+  pretrain: ''
+
+
+model:
+  model: OCFNet
+  in_feats_dim: 1
+  out_feats_dim: 32
+  conv1_kernel_size: 5
+  normalize_feature: True
+  dist_type: L2
+
+overlap_attention_module:
+  attention_feats_dim: 256
+  num_head: 4
+  nets: ['self','cross','self','cross','self','cross']
+  # Apply 3D rotary embeddings to self-attention within each cloud.
+  rope: True
+  rope_theta: 100.0
+  geometric_pos_enc: False  # Add geometric features independently of RoPE.
+  pos_enc_k: 5         # neighbours of the geometry-aware positional encoding (Eq. 1)
+
+coarse_to_fine:
+  sinkhorn_iters: 100  # Use the same iteration count for training and evaluation.
+  similarity: inner  # CoFiNet scaled dot product (Eq. 1)
+  sinkhorn_epsilon: 0.05
+  coarse_threshold: 0.05   # tau_t of Eq. (3)
+  use_overlap_head: False
+  coarse_marginals: uniform  # The 'overlap' option (Eq. 5) requires use_overlap_head.
+  fine_marginals: uniform
+  patch_size: 64  # Maximum points per super-point Voronoi cell
+  max_coarse_matches: 256  # patches refined per training step
+  overlap_head_norm: True  # Apply instance normalisation before the sigmoid.
+  overlap_prior: 0.08
+  patch_attention: True  # Cross-attention within each matched patch pair
+  readout_mutual: True  # Keep mutual matches only.
+  readout_deduplicate: True  # Keep the highest-scoring match per source point.
+  min_coarse_matches: 128  # Fall back to the top k pairs if fewer pass the threshold.
+  check_benchmark: 3DLoMatch  # Validation benchmark for checkpoint selection during training
+  eval_pairs: 300          # benchmark pairs registered after every epoch
+  matching_radius: 0.1  # Inlier distance threshold in metres
+
+loss:
+  w_coarse_loss: 1.0
+  w_fine_loss: 1.0
+  w_inlier_loss: 1.0    # expected inlier ratio, maximised directly
+  w_coarse_inlier_loss: 1.0  # Expected inlier ratio for coarse matches
+  w_coarse_overlap_loss: 1.0
+  w_fine_overlap_loss: 1.0
+  w_descriptor_loss: 1.0
+  w_patch_infonce_loss: 1.0
+  w_coarse_infonce_loss: 1.0
+  pos_margin: 0.1
+  neg_margin: 1.4
+  log_scale: 24
+  pos_radius: 0.0375
+  safe_radius: 0.1
+  overlap_radius: 0.0375
+  matchability_radius: 0.05 
+  w_circle_loss: 1.0
+  w_overlap_loss: 1.0
+  w_saliency_loss: 0.0
+  max_points: 256
+
+optimiser:
+  optimizer: ADAM
+  max_epoch: 150
+  lr: 0.0003
+  momentum: 0.8
+  weight_decay: 0.000001
+  bn_momentum: 0.05
+  scheduler: ExpLR
+  scheduler_gamma: 0.95
+  scheduler_freq: 1
+  iter_size: 1
+
+dataset:
+  dataset: indoor
+  benchmark: 3DMatch
+  root: data/indoor
+  voxel_size: 0.025
+  batch_size: 12
+  num_workers: 6 
+  augment_noise: 0.005
+  train_info: configs/indoor/train_info.pkl
+  val_info: configs/indoor/val_info.pkl
+
+demo:
+  src_pcd: assets/cloud_bin_21.pth
+  tgt_pcd: assets/cloud_bin_34.pth
+  n_points: 1000
+
