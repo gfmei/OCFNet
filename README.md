@@ -81,7 +81,7 @@ Training resumes from `model_last.pth` when available unless `misc.pretrain` is 
 | --- | --- | --- |
 | OCFNet | [ocfnet_geo](configs/train/ocfnet_geo.yaml) | [ocfnet_geo](configs/test/ocfnet_geo.yaml) |
 | OCFNet without coarse circle loss | [ocfnet_attn3](configs/train/ocfnet_attn3.yaml) | [ocfnet_attn3](configs/test/ocfnet_attn3.yaml) |
-| CoFiNet reference | [ocfnet_cofinet3r](configs/train/ocfnet_cofinet3r.yaml) | [ocfnet_cofinet3r](configs/test/ocfnet_cofinet3r.yaml) |
+| CoFiNet with RoPE-3D | [ocfnet_cofinet3r](configs/train/ocfnet_cofinet3r.yaml) | [ocfnet_cofinet3r](configs/test/ocfnet_cofinet3r.yaml) |
 | Predator | [predator_indoor](configs/train/predator_indoor.yaml) | [predator_indoor](configs/test/predator_indoor.yaml) |
 
 ## Evaluation
@@ -133,7 +133,7 @@ The two models evaluated here use three rounds of interleaved self- and cross-at
 RoPE-3D encodes relative voxel positions within each cloud. OCFNet adds overlap
 prediction, overlap supervision and an overlap-aware circle loss on super-point
 features. Both configurations use uniform transport marginals with a dustbin for
-unmatched points. The tables report OCFNet at epoch 149 and the CoFiNet reference
+unmatched points. The tables report OCFNet at epoch 149 and CoFiNet with RoPE-3D
 at epoch 132.
 
 Registration recall (RR) is weighted by the number of non-consecutive pairs per
@@ -151,7 +151,7 @@ confidence. Otherwise, RANSAC uses all available correspondences.
 
 <table>
 <thead>
-  <tr><th rowspan="2">samples</th><th colspan="5">OCFNet (spconv)</th><th colspan="5">CoFiNet reference</th><th colspan="5"><i>CoFiNet (published)</i></th></tr>
+  <tr><th rowspan="2">samples</th><th colspan="5">OCFNet (spconv)</th><th colspan="5">CoFiNet with RoPE-3D</th><th colspan="5"><i>CoFiNet (published)</i></th></tr>
   <tr><th>RR</th><th>IR</th><th>FMR</th><th>RRE</th><th>RTE</th><th>RR</th><th>IR</th><th>FMR</th><th>RRE</th><th>RTE</th><th>RR</th><th>IR</th><th>FMR</th><th>RRE</th><th>RTE</th></tr>
 </thead>
 <tbody>
@@ -167,7 +167,7 @@ confidence. Otherwise, RANSAC uses all available correspondences.
 
 <table>
 <thead>
-  <tr><th rowspan="2">samples</th><th colspan="5">OCFNet (spconv)</th><th colspan="5">CoFiNet reference</th><th colspan="5"><i>CoFiNet (published)</i></th></tr>
+  <tr><th rowspan="2">samples</th><th colspan="5">OCFNet (spconv)</th><th colspan="5">CoFiNet with RoPE-3D</th><th colspan="5"><i>CoFiNet (published)</i></th></tr>
   <tr><th>RR</th><th>IR</th><th>FMR</th><th>RRE</th><th>RTE</th><th>RR</th><th>IR</th><th>FMR</th><th>RRE</th><th>RTE</th><th>RR</th><th>IR</th><th>FMR</th><th>RRE</th><th>RTE</th></tr>
 </thead>
 <tbody>
@@ -188,7 +188,7 @@ confidence. Otherwise, RANSAC uses all available correspondences.
 </thead>
 <tbody>
   <tr><td><b>OCFNet (spconv)</b></td><td align="right"><b>89.1</b></td><td align="right"><b>69.8</b></td><td align="right"><b>96.4</b></td><td align="right"><b>2.25</b></td><td align="right"><b>0.071</b></td><td align="right"><b>58.6</b></td><td align="right"><b>35.1</b></td><td align="right"><b>78.0</b></td><td align="right"><b>3.31</b></td><td align="right"><b>0.098</b></td></tr>
-  <tr><td>CoFiNet reference</td><td align="right">90.1</td><td align="right">70.4</td><td align="right">96.3</td><td align="right">2.25</td><td align="right">0.074</td><td align="right">58.1</td><td align="right">35.4</td><td align="right">77.1</td><td align="right">3.56</td><td align="right">0.102</td></tr>
+  <tr><td>CoFiNet with RoPE-3D</td><td align="right">90.1</td><td align="right">70.4</td><td align="right">96.3</td><td align="right">2.25</td><td align="right">0.074</td><td align="right">58.1</td><td align="right">35.4</td><td align="right">77.1</td><td align="right">3.56</td><td align="right">0.102</td></tr>
   <tr><td><i>CoFiNet (published)</i></td><td align="right"><i>88.4</i></td><td align="right"><i>51.9</i></td><td align="right"><i>98.1</i></td><td align="right"><i>--</i></td><td align="right"><i>--</i></td><td align="right"><i>64.2</i></td><td align="right"><i>26.7</i></td><td align="right"><i>83.3</i></td><td align="right"><i>--</i></td><td align="right"><i>--</i></td></tr>
   <tr><td><i>OCFNet (published)</i></td><td align="right"><i>90.2</i></td><td align="right"><i>58.7</i></td><td align="right"><i>98.5</i></td><td align="right"><i>--</i></td><td align="right"><i>--</i></td><td align="right"><i>66.7</i></td><td align="right"><i>29.5</i></td><td align="right"><i>84.0</i></td><td align="right"><i>--</i></td><td align="right"><i>--</i></td></tr>
   <tr><td><i>Predator (published)</i></td><td align="right"><i>90.6</i></td><td align="right"><i>57.1</i></td><td align="right"><i>96.5</i></td><td align="right"><i>--</i></td><td align="right"><i>--</i></td><td align="right"><i>62.4</i></td><td align="right"><i>28.3</i></td><td align="right"><i>76.3</i></td><td align="right"><i>--</i></td><td align="right"><i>--</i></td></tr>
